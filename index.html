@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KPI Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: #1a1a1a;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 40px;
+        }
+
+        .kpi-grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .kpi-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 24px;
+            border-left: 4px solid #667eea;
+        }
+
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .kpi-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #1a1a1a;
+            margin-bottom: 4px;
+        }
+
+        .kpi-goal {
+            font-size: 14px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .kpi-number {
+            font-size: 14px;
+            font-weight: 700;
+            color: #667eea;
+            background: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            transition: width 0.3s ease;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        input[type="number"] {
+            flex: 1;
+            padding: 10px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .status {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status.good {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status.danger {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .week-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .week-btn {
+            padding: 10px 20px;
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .week-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .summary {
+            margin-top: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            color: white;
+        }
+
+        .summary h3 {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .summary-stat {
+            text-align: center;
+        }
+
+        .summary-stat-value {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .summary-stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 THE KPI DASHBOARD</h1>
+        <p class="subtitle">Track these 5 metrics to turn posts into profit</p>
+
+        <div class="week-selector">
+            <button class="week-btn active" onclick="selectWeek(1)">Week 1</button>
+            <button class="week-btn" onclick="selectWeek(2)">Week 2</button>
+            <button class="week-btn" onclick="selectWeek(3)">Week 3</button>
+            <button class="week-btn" onclick="selectWeek(4)">Week 4</button>
+        </div>
+
+        <div class="kpi-grid">
+            <!-- KPI 1 -->
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-title">1. Posts Per Week</div>
+                        <div class="kpi-goal">Goal: 3 posts</div>
+                    </div>
+                    <div class="kpi-number" id="posts-number">0 / 3</div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar" id="posts-progress" style="width: 0%"></div>
+                </div>
+                <div class="input-row">
+                    <input type="number" id="posts-input" placeholder="Enter posts this week" min="0" max="20" value="0" onchange="updateKPI('posts')">
+                    <span class="status" id="posts-status">—</span>
+                </div>
+            </div>
+
+            <!-- KPI 2 -->
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-title">2. Comments Per Post</div>
+                        <div class="kpi-goal">Goal: 20+ comments</div>
+                    </div>
+                    <div class="kpi-number" id="comments-number">0 / 20</div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar" id="comments-progress" style="width: 0%"></div>
+                </div>
+                <div class="input-row">
+                    <input type="number" id="comments-input" placeholder="Avg comments per post" min="0" max="200" value="0" onchange="updateKPI('comments')">
+                    <span class="status" id="comments-status">—</span>
+                </div>
+            </div>
+
+            <!-- KPI 3 -->
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-title">3. DMs Sent</div>
+                        <div class="kpi-goal">Goal: 10 per week</div>
+                    </div>
+                    <div class="kpi-number" id="dms-number">0 / 10</div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar" id="dms-progress" style="width: 0%"></div>
+                </div>
+                <div class="input-row">
+                    <input type="number" id="dms-input" placeholder="Enter DMs sent" min="0" max="100" value="0" onchange="updateKPI('dms')">
+                    <span class="status" id="dms-status">—</span>
+                </div>
+            </div>
+
+            <!-- KPI 4 -->
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-title">4. Conversations → Offers</div>
+                        <div class="kpi-goal">Goal: 50% conversion</div>
+                    </div>
+                    <div class="kpi-number" id="convos-number">0%</div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar" id="convos-progress" style="width: 0%"></div>
+                </div>
+                <div class="input-row">
+                    <input type="number" id="convos-input" placeholder="Conversations started" min="0" max="100" value="0" onchange="updateConversion()">
+                    <input type="number" id="offers-input" placeholder="Offers made" min="0" max="100" value="0" onchange="updateConversion()">
+                    <span class="status" id="convos-status">—</span>
+                </div>
+            </div>
+
+            <!-- KPI 5 -->
+            <div class="kpi-card">
+                <div class="kpi-header">
+                    <div>
+                        <div class="kpi-title">5. Offers → Sales</div>
+                        <div class="kpi-goal">Goal: 30%+ conversion</div>
+                    </div>
+                    <div class="kpi-number" id="sales-number">0%</div>
+                </div>
+                <div class="progress-container">
+                    <div class="progress-bar" id="sales-progress" style="width: 0%"></div>
+                </div>
+                <div class="input-row">
+                    <input type="number" id="sales-offers-input" placeholder="Offers made" min="0" max="100" value="0" onchange="updateSales()">
+                    <input type="number" id="sales-closed-input" placeholder="Sales closed" min="0" max="100" value="0" onchange="updateSales()">
+                    <span class="status" id="sales-status">—</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="summary">
+            <h3>📈 Week Summary</h3>
+            <div class="summary-stats">
+                <div class="summary-stat">
+                    <div class="summary-stat-value" id="total-posts">0</div>
+                    <div class="summary-stat-label">Total Posts</div>
+                </div>
+                <div class="summary-stat">
+                    <div class="summary-stat-value" id="total-dms">0</div>
+                    <div class="summary-stat-label">DMs Sent</div>
+                </div>
+                <div class="summary-stat">
+                    <div class="summary-stat-value" id="total-sales">0</div>
+                    <div class="summary-stat-label">Sales Closed</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateKPI(type) {
+            const input = document.getElementById(`${type}-input`);
+            const value = parseInt(input.value) || 0;
+            
+            let goal, status;
+            
+            if (type === 'posts') {
+                goal = 3;
+                const progress = Math.min((value / goal) * 100, 100);
+                document.getElementById('posts-progress').style.width = progress + '%';
+                document.getElementById('posts-number').textContent = `${value} / ${goal}`;
+                document.getElementById('total-posts').textContent = value;
+                
+                if (value >= goal) {
+                    status = 'good';
+                    document.getElementById('posts-status').textContent = '✓ On Track';
+                } else if (value >= goal * 0.5) {
+                    status = 'warning';
+                    document.getElementById('posts-status').textContent = '⚠ Behind';
+                } else {
+                    status = 'danger';
+                    document.getElementById('posts-status').textContent = '✗ Off Track';
+                }
+            } else if (type === 'comments') {
+                goal = 20;
+                const progress = Math.min((value / goal) * 100, 100);
+                document.getElementById('comments-progress').style.width = progress + '%';
+                document.getElementById('comments-number').textContent = `${value} / ${goal}`;
+                
+                if (value >= goal) {
+                    status = 'good';
+                    document.getElementById('comments-status').textContent = '✓ On Track';
+                } else if (value >= goal * 0.5) {
+                    status = 'warning';
+                    document.getElementById('comments-status').textContent = '⚠ Behind';
+                } else {
+                    status = 'danger';
+                    document.getElementById('comments-status').textContent = '✗ Off Track';
+                }
+            } else if (type === 'dms') {
+                goal = 10;
+                const progress = Math.min((value / goal) * 100, 100);
+                document.getElementById('dms-progress').style.width = progress + '%';
+                document.getElementById('dms-number').textContent = `${value} / ${goal}`;
+                document.getElementById('total-dms').textContent = value;
+                
+                if (value >= goal) {
+                    status = 'good';
+                    document.getElementById('dms-status').textContent = '✓ On Track';
+                } else if (value >= goal * 0.5) {
+                    status = 'warning';
+                    document.getElementById('dms-status').textContent = '⚠ Behind';
+                } else {
+                    status = 'danger';
+                    document.getElementById('dms-status').textContent = '✗ Off Track';
+                }
+            }
+            
+            document.getElementById(`${type}-status`).className = `status ${status}`;
+        }
+
+        function updateConversion() {
+            const convos = parseInt(document.getElementById('convos-input').value) || 0;
+            const offers = parseInt(document.getElementById('offers-input').value) || 0;
+            
+            const percentage = convos > 0 ? Math.round((offers / convos) * 100) : 0;
+            const progress = Math.min(percentage * 2, 100);
+            
+            document.getElementById('convos-progress').style.width = progress + '%';
+            document.getElementById('convos-number').textContent = percentage + '%';
+            
+            let status;
+            if (percentage >= 50) {
+                status = 'good';
+                document.getElementById('convos-status').textContent = '✓ On Track';
+            } else if (percentage >= 30) {
+                status = 'warning';
+                document.getElementById('convos-status').textContent = '⚠ Behind';
+            } else {
+                status = 'danger';
+                document.getElementById('convos-status').textContent = '✗ Off Track';
+            }
+            
+            document.getElementById('convos-status').className = `status ${status}`;
+        }
+
+        function updateSales() {
+            const offers = parseInt(document.getElementById('sales-offers-input').value) || 0;
+            const sales = parseInt(document.getElementById('sales-closed-input').value) || 0;
+            
+            const percentage = offers > 0 ? Math.round((sales / offers) * 100) : 0;
+            const progress = Math.min((percentage / 30) * 100, 100);
+            
+            document.getElementById('sales-progress').style.width = progress + '%';
+            document.getElementById('sales-number').textContent = percentage + '%';
+            document.getElementById('total-sales').textContent = sales;
+            
+            let status;
+            if (percentage >= 30) {
+                status = 'good';
+                document.getElementById('sales-status').textContent = '✓ On Track';
+            } else if (percentage >= 15) {
+                status = 'warning';
+                document.getElementById('sales-status').textContent = '⚠ Behind';
+            } else {
+                status = 'danger';
+                document.getElementById('sales-status').textContent = '✗ Off Track';
+            }
+            
+            document.getElementById('sales-status').className = `status ${status}`;
+        }
+
+        function selectWeek(week) {
+            const buttons = document.querySelectorAll('.week-btn');
+            buttons.forEach((btn, index) => {
+                if (index + 1 === week) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
